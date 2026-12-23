@@ -1,0 +1,481 @@
+//Develop a console-based application using Java for Movie Ticket Reservation
+// Class representing a Movie with properties like name, language, and show prices.
+import java.util.*;
+class Movie//Class name
+{
+    //Name of the Movie
+    String name;
+    //Language of the Movie
+    String language;
+    //Ticket Price for Morning Movie
+    double morningPrice;
+    //Ticket Price for Afternoon Movie
+    double afternoonPrice;
+    //Ticket Price for Evening Movie
+    double eveningPrice;
+    
+    //Constructor to initialise Movie object
+    public Movie(String name, String language, double morningPrice, double afternoonPrice, double eveningPrice) 
+    {
+        this.name = name;
+        this.language = language;
+        this.morningPrice = morningPrice;
+        this.afternoonPrice = afternoonPrice;
+        this.eveningPrice = eveningPrice;
+    }
+
+    // Method to return ticket price based on the selected show time
+    public double getPrice(String showTime) 
+    {
+        switch (showTime) 
+        {
+            case "Morning":
+                return morningPrice;
+            case "Afternoon":
+                return afternoonPrice;
+            case "Evening":
+                return eveningPrice;
+            default:
+                // Return 0 for invalid show times
+                return 0;
+        }
+    }
+}
+
+// Class representing a Booking with unique ID, user details, movie, show time, and number of seats.
+class Booking 
+{
+    // Static counter to generate unique booking IDs
+    static int bookingCounter = 1; 
+    // Unique booking ID
+    String bookingId;
+     // Name of the user making the booking
+    String userName;
+    // Contact information of the user
+    String userContact;
+    // Movie object being booked
+    Movie movie;  
+    // Selected show time
+    String showTime;
+    // Number of seats booked
+    int numSeats;  
+
+    // Constructor to initialise Booking object and assign a unique booking ID
+    public Booking(String userName, String userContact, Movie movie, String showTime, int numSeats) 
+    {
+        // Generate unique booking ID
+        this.bookingId = "BK" + (bookingCounter++);
+        this.userName = userName;
+        this.userContact = userContact;
+        this.movie = movie;
+        this.showTime = showTime;
+        this.numSeats = numSeats;
+    }
+
+    // Method to update the number of seats in an existing booking
+    public void updateSeats(int numSeats) 
+    {
+        this.numSeats = numSeats;
+    }
+
+    //The @Override annotation in Java indicates that a method is being overridden from a superclass or an interface.
+    // Overridden toString method to return booking details as a string
+    @Override
+    public String toString() 
+    {
+        return "Booking ID: " + bookingId + "\n" +
+               "Movie: " + movie.name + "\n" +
+               "Show Time: " + showTime + "\n" +
+               "User Name: " + userName + "\n" +
+               "User Contact: " + userContact + "\n" +
+               "Seats: " + numSeats + "\n" +
+               "Total Price: ₹" + (numSeats * movie.getPrice(showTime));
+    }
+}
+
+// Main class for Movie Ticket Reservation System
+public class MovieTicketReservation 
+{
+     // Maps to store movies categorised by language and bookings by booking ID
+    private static final Map<String, List<Movie>> moviesByLanguage = new HashMap<>();
+    private static final Map<String, Booking> bookings = new HashMap<>();
+
+     // Main method with a simple menu-driven interface for user interaction
+    public static void main(String[] args) 
+    {
+        // Preload some movies into the system
+        populateMovies();
+
+        // Scanner for user input
+        Scanner scanner = new Scanner(System.in);
+        while (true) 
+        {
+            System.out.println("==== Movie Ticket Reservation System ====");
+            System.out.println("1. Book Tickets");
+            System.out.println("2. Cancel Seats");
+            System.out.println("3. Search Booking");
+            System.out.println("4. Exit");
+            System.out.print("Choose an option: ");
+            int choice = scanner.nextInt();
+            // Consume newline
+            scanner.nextLine(); 
+
+            // Switch statement to execute user's choice
+            switch (choice) 
+            {
+                case 1:
+                    bookTickets(scanner);
+                    break;
+                case 2:
+                    cancelSeats(scanner);
+                    break;
+                case 3:
+                    searchBooking(scanner);
+                    break;
+                case 4:
+                    System.out.println("Exiting...");
+                    // Exit the program
+                    return;
+                default:
+                    System.out.println("Invalid option. Please try again.");
+            }
+        }
+    }
+
+    // Method to preload a collection of movies categorised by language
+    private static void populateMovies() 
+    {
+        //Method to preload a collection of movies categorised in the language of English
+        moviesByLanguage.put("English", Arrays.asList(
+                new Movie("Inception", "English", 400, 600, 1000),
+                new Movie("The Dark Knight", "English", 450, 650, 1050),
+                new Movie("Avatar", "English", 500, 700, 1100),
+                new Movie("Titanic", "English", 550, 750, 1150),
+                new Movie("Jurassic Park", "English", 400, 600, 1000),
+                new Movie("The Shawshank Redemption", "English", 450, 650, 1050),
+                new Movie("Forrest Gump", "English", 500, 700, 1100),
+                new Movie("Gladiator", "English", 550, 750, 1150),
+                new Movie("The Godfather", "English", 400, 600, 1000),
+                new Movie("Fight Club", "English", 450, 650, 1050)
+        ));
+
+        //Method to preload a collection of movies categorised in the language of Hindi
+        moviesByLanguage.put("Hindi", Arrays.asList(
+                new Movie("Kabir Singh", "Hindi", 400, 600, 1000),
+                new Movie("Dilwale Dulhania Le Jayenge", "Hindi", 450, 650, 1050),
+                new Movie("3 Idiots", "Hindi", 500, 700, 1100),
+                new Movie("Bajrangi Bhaijaan", "Hindi", 550, 750, 1150),
+                new Movie("PK", "Hindi", 400, 600, 1000),
+                new Movie("Mangal Pandey", "Hindi", 450, 650, 1050),
+                new Movie("Dil Chahta Hai", "Hindi", 500, 700, 1100),
+                new Movie("Devdas", "Hindi", 550, 750, 1150),
+                new Movie("Aashiqui 2", "Hindi", 400, 600, 1000),
+                new Movie("Tanu Weds Manu Returns", "Hindi", 450, 650, 1050)
+        ));
+
+        //Method to preload a collection of movies categorised in the language of Malayalam
+        moviesByLanguage.put("Malayalam", Arrays.asList(
+                new Movie("Drishyam", "Malayalam", 400, 600, 1000),
+                new Movie("Kumbalangi Nights", "Malayalam", 450, 650, 1050),
+                new Movie("Bangalore Days", "Malayalam", 500, 700, 1100),
+                new Movie("Premam", "Malayalam", 550, 750, 1150),
+                new Movie("Godha", "Malayalam", 400, 600, 1000),
+                new Movie("Maheshinte Prathikaaram", "Malayalam", 450, 650, 1050),
+                new Movie("Chola", "Malayalam", 500, 700, 1100),
+                new Movie("Uyare", "Malayalam", 550, 750, 1150),
+                new Movie("Ishq", "Malayalam", 400, 600, 1000),
+                new Movie("Kalyanakkari", "Malayalam", 450, 650, 1050)
+        ));
+
+        //Method to preload a collection of movies categorised in the language of Tamil
+        moviesByLanguage.put("Tamil", Arrays.asList(
+                new Movie("Baahubali: The Beginning", "Tamil", 400, 600, 1000),
+                new Movie("Mersal", "Tamil", 450, 650, 1050),
+                new Movie("Super Deluxe", "Tamil", 500, 700, 1100),
+                new Movie("Aruvi", "Tamil", 550, 750, 1150),
+                new Movie("Vada Chennai", "Tamil", 400, 600, 1000),
+                new Movie("Sivaji", "Tamil", 450, 650, 1050),
+                new Movie("Enthiran", "Tamil", 500, 700, 1100),
+                new Movie("Master", "Tamil", 550, 750, 1150),
+                new Movie("Asuran", "Tamil", 400, 600, 1000),
+                new Movie("Theri", "Tamil", 450, 650, 1050)
+        ));
+
+        //Method to preload a collection of movies categorised in the language of Telugu
+        moviesByLanguage.put("Telugu", Arrays.asList(
+                new Movie("RRR", "Telugu", 400, 600, 1000),
+                new Movie("Baahubali: The Conclusion", "Telugu", 450, 650, 1050),
+                new Movie("Arjun Reddy", "Telugu", 500, 700, 1100),
+                new Movie("Eega", "Telugu", 550, 750, 1150),
+                new Movie("Fidaa", "Telugu", 400, 600, 1000),
+                new Movie("Magadheera", "Telugu", 450, 650, 1050),
+                new Movie("Ala Vaikunthapurramuloo", "Telugu", 500, 700, 1100),
+                new Movie("Geetha Govindam", "Telugu", 550, 750, 1150),
+                new Movie("Malliswari", "Telugu", 400, 600, 1000),
+                new Movie("Yevadu", "Telugu", 450, 650, 1050)
+        ));
+    }
+
+     // Method to handle ticket booking by taking inputs from the user
+    private static void bookTickets(Scanner scanner) 
+    {
+        // Display languages and allow user to choose
+        System.out.println("===== Language ======");
+        List<String> languages = new ArrayList<>(moviesByLanguage.keySet());
+        for (int i = 0; i < languages.size(); i++) 
+        {
+            System.out.println((i + 1) + ". " + languages.get(i));
+        }
+        System.out.print("Choose a language: ");
+        int langChoice = scanner.nextInt();
+        // Consume newline
+        scanner.nextLine(); 
+
+        // Validate language choice
+        if (langChoice < 1 || langChoice > languages.size()) 
+        {
+            System.out.println("Invalid language selection.");
+            return;
+        }
+
+        // Display movies in selected language and allow user to choose
+        String selectedLanguage = languages.get(langChoice - 1);
+        List<Movie> selectedMovies = moviesByLanguage.get(selectedLanguage);
+        System.out.println("===== List of Movies in " + selectedLanguage + " =====");
+        for (int i = 0; i < selectedMovies.size(); i++) 
+        {
+            System.out.println((i + 1) + ". " + selectedMovies.get(i).name);
+        }
+        System.out.print("Select a movie by number: ");
+        int movieChoice = scanner.nextInt();
+        // Consume newline
+        scanner.nextLine(); 
+
+         // Validate movie choice
+        if (movieChoice < 1 || movieChoice > selectedMovies.size()) 
+        {
+            System.out.println("Invalid movie selection.");
+            return;
+        }
+
+        // Collect user information and show time
+        Movie selectedMovie = selectedMovies.get(movieChoice - 1);
+        System.out.print("Enter your name: ");
+        String userName = scanner.nextLine();
+        System.out.print("Enter your contact information: ");
+        String userContact = scanner.nextLine();
+
+        // Show time selection and validation
+        System.out.println("Select show time:");
+        System.out.println("1. Morning (₹" + selectedMovie.morningPrice + ")");
+        System.out.println("2. Afternoon (₹" + selectedMovie.afternoonPrice + ")");
+        System.out.println("3. Evening (₹" + selectedMovie.eveningPrice + ")");
+        System.out.print("Enter your choice: ");
+        int timeChoice = scanner.nextInt();
+        // Consume newline
+        scanner.nextLine(); 
+
+        String showTime;
+        switch (timeChoice) 
+        {
+            case 1:
+                showTime = "Morning";
+                break;
+            case 2:
+                showTime = "Afternoon";
+                break;
+            case 3:
+                showTime = "Evening";
+                break;
+            default:
+                System.out.println("Invalid time selection.");
+                return;
+        }
+
+         // Seat selection and booking creation
+        System.out.print("Enter number of seats: ");
+        int numSeats = scanner.nextInt();
+        // Consume newline
+        scanner.nextLine(); 
+
+        Booking booking = new Booking(userName, userContact, selectedMovie, showTime, numSeats);
+        // Save booking by ID
+        bookings.put(booking.bookingId, booking);
+
+         // Confirm booking to user
+        System.out.println("Booking successful! Your booking details:");
+        System.out.println(booking);
+    }
+
+    // Method to cancel seats by booking ID
+    private static void cancelSeats(Scanner scanner) 
+    {
+        System.out.print("Enter your booking ID to cancel: ");
+        String bookingId = scanner.nextLine();
+        
+        if (bookings.containsKey(bookingId)) 
+        {
+            Booking booking = bookings.get(bookingId);
+            System.out.print("Enter number of seats to cancel (currently booked: " + booking.numSeats + "): ");
+            int seatsToCancel = scanner.nextInt();
+            // Consume newline
+            scanner.nextLine(); 
+
+            if (seatsToCancel >= booking.numSeats) 
+            {
+                // Cancel the entire booking
+                bookings.remove(bookingId);
+                System.out.println("Booking cancelled successfully.");
+            } 
+            else 
+            {
+                // Update booking with reduced seats
+                booking.updateSeats(booking.numSeats - seatsToCancel);
+                System.out.println("Seats cancelled successfully. Updated booking details:");
+                System.out.println(booking);
+            }
+        } 
+        else 
+        {
+            System.out.println("Booking ID not found.");
+        }
+    }
+
+    // Method to search and display booking details by booking ID
+    private static void searchBooking(Scanner scanner) 
+    {
+        System.out.print("Enter your booking ID to search: ");
+        String bookingId = scanner.nextLine();
+        
+        if (bookings.containsKey(bookingId)) 
+        {
+            System.out.println("Booking details:");
+            System.out.println(bookings.get(bookingId));
+        } 
+        else 
+        {
+            System.out.println("Booking ID not found.");
+        }
+    }
+}
+//OUTPUT:
+//==== Movie Ticket Reservation System ====
+//1. Book Tickets
+//2. Cancel Seats
+//3. Search Booking
+//4. Exit
+//Choose an option: 1
+//===== Language ======
+//1. English
+//2. Telugu
+//3. Malayalam
+//4. Hindi
+//5. Tamil
+//Choose a language: 3
+//===== List of Movies in Malayalam =====
+//1. Drishyam
+//2. Kumbalangi Nights
+//3. Bangalore Days
+//4. Premam
+//5. Godha
+//6. Maheshinte Prathikaaram
+//7. Chola
+//8. Uyare
+//9. Ishq
+//10. Kalyanakkari
+//Select a movie by number: 3
+//Enter your name: IRIS
+//Enter your contact information: 911
+//Select show time:
+//1. Morning (₹500.0)
+//2. Afternoon (₹700.0)
+//3. Evening (₹1100.0)
+//Enter your choice: 3
+//Enter number of seats: 5
+//Booking successful! Your booking details:
+//Booking ID: BK1
+//Movie: Bangalore Days
+//Show Time: Evening
+//User Name: IRIS
+//User Contact: 911
+//Seats: 5
+//Total Price: ₹5500.0
+//==== Movie Ticket Reservation System ====
+//1. Book Tickets
+//2. Cancel Seats
+//3. Search Booking
+//4. Exit
+//Choose an option: 1
+//===== Language ======
+//1. English
+//2. Telugu
+//3. Malayalam
+//4. Hindi
+//5. Tamil
+//Choose a language: 1
+//===== List of Movies in English =====
+//1. Inception
+//2. The Dark Knight
+//3. Avatar
+//4. Titanic
+//5. Jurassic Park
+//6. The Shawshank Redemption
+//7. Forrest Gump
+//8. Gladiator
+//9. The Godfather
+//10. Fight Club
+//Select a movie by number: 3
+//Enter your name: IRIS
+//Enter your contact information: 911
+//Select show time:
+//1. Morning (₹500.0)
+//2. Afternoon (₹700.0)
+//3. Evening (₹1100.0)
+//Enter your choice: 3
+//Enter number of seats: 5
+//Booking successful! Your booking details:
+//Booking ID: BK2
+//Movie: Avatar
+//Show Time: Evening
+//User Name: IRIS
+//User Contact: 911
+//Seats: 5
+//Total Price: ₹5500.0
+//==== Movie Ticket Reservation System ====
+//1. Book Tickets
+//2. Cancel Seats
+//3. Search Booking
+//4. Exit
+//Choose an option: 2
+//Enter your booking ID to cancel: BK2
+//Enter number of seats to cancel (currently booked: 5): 3
+//Seats cancelled successfully. Updated booking details:
+//Booking ID: BK2
+//Movie: Avatar
+//Show Time: Evening
+//User Name: IRIS
+//User Contact: 911
+//Seats: 2
+//Total Price: ₹2200.0
+//==== Movie Ticket Reservation System ====
+//1. Book Tickets
+//2. Cancel Seats
+//3. Search Booking
+//4. Exit
+//Choose an option: 3
+//Enter your booking ID to search: BK1
+//Booking details:
+//Booking ID: BK1
+//Movie: Bangalore Days
+//Show Time: Evening
+//User Name: IRIS
+//User Contact: 911
+//Seats: 5
+//Total Price: ₹5500.0
+//==== Movie Ticket Reservation System ====
+//1. Book Tickets
+//2. Cancel Seats
+//3. Search Booking
+//4. Exit
+//Choose an option: 4
+//Exiting...
